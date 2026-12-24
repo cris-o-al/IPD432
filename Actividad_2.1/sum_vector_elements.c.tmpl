@@ -1,0 +1,13 @@
+#define N 64
+
+void sum_vector_elements (int *res, char x[N])
+{
+    #pragma HLS ARRAY_PARTITION variable=x dim=1 factor=XXX type=block
+    int r=0;
+
+    MAIN_LOOP: for (int i=0; i<N; i++){
+    #pragma HLS UNROLL factor=YYY
+        r = r + x[i];}
+
+    *res = r;
+}

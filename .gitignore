@@ -1,0 +1,21 @@
+# Proyectos y artefactos generados por Vivado / Vitis HLS
+vivado_proj/
+vivado_out/
+hls_act2_1/
+hls_act2_1_clk/
+hls_act2_2/
+src_gen/
+vivado_reports/
+
+# Bitstreams, sondas y logs
+*.bit
+*.ltx
+*.log
+*.jou
+*.str
+*.pb
+*.dmp
+*.xpr
+.Xil/
+vectorA.txt
+vectorB.txt
