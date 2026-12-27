@@ -17,5 +17,6 @@ vivado_reports/
 *.dmp
 *.xpr
 .Xil/
+dfx_runtime.txt
 vectorA.txt
 vectorB.txt

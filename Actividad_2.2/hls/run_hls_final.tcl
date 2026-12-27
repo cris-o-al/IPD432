@@ -8,11 +8,12 @@ cd $base_dir
 # Garantiza que hls_config.h contenga la configuracion final exacta (P=64, II=1, mul compartido)
 set cfg_file [file join $base_dir "hls_config.h"]
 set fp [open $cfg_file w]
+puts $fp "// Parametros de sintesis HLS para la configuracion final sol_p64"
 puts $fp "#ifndef HLS_CONFIG_H"
 puts $fp "#define HLS_CONFIG_H"
-puts $fp "#define PAR_FACTOR 64"
-puts $fp "#define USE_PIPELINE 1"
-puts $fp "#define USE_SHARED_MUL 1"
+puts $fp "#define PAR_FACTOR     64  // Factor de UNROLL y ARRAY_PARTITION ciclico (64 DSP48E1)"
+puts $fp "#define USE_PIPELINE    1  // Activa PIPELINE II=1 sobre MAIN_LOOP"
+puts $fp "#define USE_SHARED_MUL  1  // Unifica operandos antes de multiplicar (ahorra 64 mult. LUT)"
 puts $fp "#endif"
 close $fp
 
