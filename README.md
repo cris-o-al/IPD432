@@ -71,7 +71,7 @@ El núcleo `vector_core` calcula exclusivamente **Producto Punto** (`opcode = 3`
 * **WHS:** `+0.042 ns` (`THS = 0.000 ns`).
 
 ### Latencia y Throughput del Processing Core (sin overhead UART)
-Las métricas fueron obtenidas mediante: (1) reporte estático de síntesis C en Vitis HLS (`vector_core_csynth.rpt`), (2) co-simulación C/RTL (`20/20 PASS`, `23` min / `31` max), y (3) medición directa en la Nexys4 DDR mediante la variante instrumentada con `ila_0` (`-tclargs ila`), disparando en flanco de subida de `core_ap_start` hasta `core_ap_done` / `result_ap_vld` a `100.00 MHz`. El *throughput* sostenido del núcleo aislado se calcula usando el intervalo de iniciación efectivo $\text{II}_{\text{HW}} = \text{Lat} + 1$ (`24` y `32` ciclos bajo el protocolo no segmentado `ap_ctrl_hs`, es decir, $f_{\text{clk}} / \text{II}_{\text{HW}}$):
+Las métricas fueron obtenidas mediante: (1) reporte estático de síntesis C en Vitis HLS (`vector_core_csynth.rpt`), (2) co-simulación C/RTL (`20/20 PASS`, `23` min / `31` max), y (3) medición directa en la Nexys4 DDR mediante la variante instrumentada con `ila_0` (`-tclargs ila`), disparando en flanco de subida de `core_ap_start` hasta `core_ap_done` / `core_result_ap_vld` a `100.00 MHz`. El *throughput* sostenido del núcleo aislado se calcula usando el intervalo de iniciación efectivo $\text{II}_{\text{HW}} = \text{Lat} + 1$ (`24` y `32` ciclos bajo el protocolo no segmentado `ap_ctrl_hs`, es decir, $f_{\text{clk}} / \text{II}_{\text{HW}}$):
 
 | Operación | HLS Est. [ciclos] | Medido ILA [ciclos] | II Efectivo [ciclos] | Latencia HW [ns] | Throughput Núcleo [vec/s] |
 |---|---|---|---|---|---|
@@ -83,14 +83,15 @@ Las métricas fueron obtenidas mediante: (1) reporte estático de síntesis C en
 ### Utilización de Recursos (Post-Implementación, `xc7a100tcsg324-1`)
 
 #### Diseño Final Reproducible (`build_vivado.tcl` por defecto, sin ILA)
-| Módulo | LUTs | FFs | BRAM | DSPs |
+| Módulo / Etapa | LUTs | FFs | BRAM | DSPs |
 |---|---|---|---|---|
 | `u_vector_core` (estimado por HLS) | *6464* | *3666* | *0* | *64* |
+| *Sistema Final Completo (Vivado Post-Síntesis)* | *4597 (7.25%)* | *2145 (1.69%)* | *0 (0.00%)* | *64 (26.67%)* |
 | `u_vector_core` (Vivado impl.)* | 1416 | 645 | 0 | 64 |
 | `MEM_A + MEM_B` (`vector_mem_banks`)* | 2644 (1024 LUTRAM) | 1290 | 0 | 0 |
 | `FSM_TX + FSM_RX + uart_inst` | 255 | 126 | 0 | 0 |
 | `DISPLAY_DRIVER` + lógica `top` | 22 | 81 | 0 | 0 |
-| **Sistema Final Completo (`top`)** | **4337 (6.84%)** | **2142 (1.69%)** | **0 (0.00%)** | **64 (26.67%)** |
+| **Sistema Final Completo (Vivado Impl., `top`)** | **4337 (6.84%)** | **2142 (1.69%)** | **0 (0.00%)** | **64 (26.67%)** |
 
 *\*Nota: Sin instanciación del IP `ila_0` (`ENABLE_ILA=0`), Vivado realiza optimización combinacional entre fronteras de jerarquía (`cross-hierarchy optimization`) redistribuyendo lógica de interfaz entre `u_vector_core` y `MEM_A/B`; en conjunto suman `4060 LUTs` y `1935 FFs` (frente a `4179 LUTs` en el build instrumentado con `ila_0`).*
 
@@ -107,7 +108,7 @@ Las métricas fueron obtenidas mediante: (1) reporte estático de síntesis C en
 ## 4. Instrucciones de Reproducción Local
 
 ### Paso 1: Regenerar el RTL del Processing Core (Vitis HLS)
-Desde una consola con entorno Vitis (`settings64.bat` / `settings64.sh`) en la carpeta `Actividad_2.2/hls/`:
+Desde una consola con entorno Vitis (`settings64.bat` / `settings64.sh`) en `Actividad_2.2/hls/` (todos los scripts Tcl fijan internamente `cd $base_dir`, por lo que también funcionan invocados desde la raíz del repositorio):
 ```powershell
 vitis-run --mode hls --tcl run_hls_final.tcl
 ```

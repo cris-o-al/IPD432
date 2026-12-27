@@ -1,9 +1,17 @@
+/**
+ * @file tb_vector_core.cpp
+ * @brief Testbench C++ con golden reference para validar vector_core (C-sim y Co-sim).
+ *
+ * Ejecuta 20 pruebas (10 DotProd + 10 EucDist): vectores nulos, saturacion maxima
+ * (1023), diferencias extremas (1023 vs 0 y 0 vs 1023) y 6 pares aleatorios de 10 bits.
+ */
 #include <iostream>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include "vector_core.h"
 
+// Modelo de referencia para Producto Punto: sum(A[i] * B[i])
 static uint32_t golden_dot(const uint16_t A[N_ELEM], const uint16_t B[N_ELEM]) {
     uint64_t sum = 0;
     for (int i = 0; i < N_ELEM; i++) {
@@ -12,6 +20,7 @@ static uint32_t golden_dot(const uint16_t A[N_ELEM], const uint16_t B[N_ELEM]) {
     return (uint32_t)sum;
 }
 
+// Modelo de referencia para Distancia Euclideana redondeada (equiv. a hls::sqrt)
 static uint32_t golden_euc(const uint16_t A[N_ELEM], const uint16_t B[N_ELEM]) {
     uint64_t sum = 0;
     for (int i = 0; i < N_ELEM; i++) {

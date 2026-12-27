@@ -1,4 +1,9 @@
+# Actividad 2.1: Barrido de periodo de reloj objetivo (5, 10, 15, 30 ns)
+# sobre la configuracion (UNROLL=32, ARRAY_PARTITION=32) en Vitis HLS.
+# Uso: vitis-run --mode hls --tcl run_hls_clock_sweep.tcl
+
 set base_dir [file dirname [file normalize [info script]]]
+cd $base_dir
 set tmpl_file [file join $base_dir "sum_vector_elements.c.tmpl"]
 set src_dir   [file join $base_dir "src_gen"]
 file mkdir $src_dir

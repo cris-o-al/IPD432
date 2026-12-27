@@ -1,7 +1,9 @@
 # Regenera la solucion final sol_p64 (PAR_FACTOR=64, PIPELINE II=1, multiplicador compartido)
-# Uso: vitis-run --mode hls --tcl run_hls_final.tcl
+# Uso (desde Actividad_2.2/hls/ o desde la raiz del repositorio):
+#   vitis-run --mode hls --tcl run_hls_final.tcl
 
 set base_dir [file dirname [file normalize [info script]]]
+cd $base_dir
 
 # Garantiza que hls_config.h contenga la configuracion final exacta (P=64, II=1, mul compartido)
 set cfg_file [file join $base_dir "hls_config.h"]

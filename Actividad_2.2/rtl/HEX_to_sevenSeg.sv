@@ -1,5 +1,6 @@
 `timescale 1ns / 1ps
 
+// Decodificador hexadecimal (0-9, A-F) a catodos de 7 segmentos activos en bajo (Nexys4 DDR)
 module HEX_to_sevenSeg(
     input  logic [3:0] hex_in,
     output logic [6:0] sevenSeg

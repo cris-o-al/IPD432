@@ -1,9 +1,14 @@
+% =========================================================================
+% coprocessorTesting.m - Script de verificacion funcional via UART (Tarea 4)
+% Prueba readVec (A y B), DotProd y EucDist sobre 10 pares de vectores de
+% 1024 elementos de 10 bits [0, 1023] contra referencia exacta en MATLAB.
+% =========================================================================
 clear all; close all; clc;
 
 N_ELEMENTS = 1024;
 BIT_WIDTH  = 10;
 NUM_TESTS  = 10;
-puerto_com = "COM7"; % Ajustar segun el puerto de la Nexys4 DDR
+puerto_com = "COM7"; % Ajustar segun el puerto COM asignado a la Nexys4 DDR
 baud_rate  = 115200;
 
 if ~isempty(serialportfind)

@@ -1,4 +1,9 @@
+# Actividad 2.1: Sintesis logica e implementacion out-of-context (OOC) en Vivado
+# para las 4 configuraciones mas eficientes por nivel de UNROLL a 10.0 ns.
+# Uso: vivado -mode batch -source run_vivado_act2_1.tcl -nojournal -nolog
+
 set base_dir [file dirname [file normalize [info script]]]
+cd $base_dir
 set hls_dir  [file join $base_dir "hls_act2_1"]
 set rpt_dir  [file join $base_dir "vivado_reports"]
 file mkdir $rpt_dir

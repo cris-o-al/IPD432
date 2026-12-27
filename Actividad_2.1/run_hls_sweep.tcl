@@ -1,4 +1,9 @@
+# Actividad 2.1: Barrido de 16 combinaciones (UNROLL x ARRAY_PARTITION block)
+# para sum_vector_elements (N = 64, char) a 10 ns sobre xc7a100tcsg324-1.
+# Uso: vitis-run --mode hls --tcl run_hls_sweep.tcl
+
 set base_dir [file dirname [file normalize [info script]]]
+cd $base_dir
 set tmpl_file [file join $base_dir "sum_vector_elements.c.tmpl"]
 set src_dir   [file join $base_dir "src_gen"]
 file mkdir $src_dir

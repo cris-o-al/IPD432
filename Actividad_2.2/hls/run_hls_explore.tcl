@@ -1,4 +1,9 @@
+# Exploracion del espacio de diseno (DSE) de vector_core en Vitis HLS (Actividad 2.2)
+# Sintetiza baseline, pipeline, factores P=16/32/64/128, sin comparticion y clk=8 ns.
+# Uso: vitis-run --mode hls --tcl run_hls_explore.tcl
+
 set base_dir [file dirname [file normalize [info script]]]
+cd $base_dir
 set cfg_file [file join $base_dir "hls_config.h"]
 
 proc write_cfg {path par pipe share} {
