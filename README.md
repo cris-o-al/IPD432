@@ -24,7 +24,7 @@
     │   ├── run_hls_final.tcl        # Script para regenerar el RTL final (sol_p64)
     │   └── run_hls_explore.tcl      # Script de exploración de espacio de diseño
     ├── rtl/
-    │   ├── top.sv                   # Módulo top (100 MHz, UART, memorias, vector_core, Display, ILA)
+    │   ├── top.sv                   # Módulo top (100 MHz, UART, memorias, vector_core, Display)
     │   ├── vector_mem_banks.sv      # 64 bancos x 16 elementos x 10 bits (LUTRAM)
     │   ├── HEX_to_sevenSeg.sv       # Decodificador hexadecimal (0-9, A-F)
     │   ├── segments_display_driver.sv # Driver 8 dígitos hexadecimales (32 bits completos)
@@ -38,7 +38,7 @@
     │   ├── coprocessorTesting.m     # Validación funcional UART (10 pruebas)
     │   ├── command2dev.m            # Envío de comandos (readVec, dotProd, eucDist)
     │   └── write2dev.m              # Transmisión de vectores A y B (1024 x 10 bits)
-    └── build_vivado.tcl             # Crea proyecto Vivado, instancia ila_0, sintetiza y genera top.bit
+    └── build_vivado.tcl             # Crea proyecto Vivado, sintetiza, implementa y genera top.bit
 ```
 
 > **Nota:** Siguiendo las indicaciones de entrega, este repositorio no incluye proyectos de Vivado (`vivado_proj/`), archivos generados por HLS ni bitstreams (`.bit`/`.ltx`). Todo se regenera localmente con los scripts Tcl provistos.
@@ -102,7 +102,7 @@ Desde la carpeta `Actividad_2.2/`:
 ```powershell
 vivado -mode batch -source build_vivado.tcl -nojournal -nolog
 ```
-El script crea el proyecto `vivado_proj/coprocessor_t4.xpr`, añade las fuentes RTL y los Verilog generados por HLS, instancia y configura el IP `ila_0` (`7` sondas, profundidad `1024`), ejecuta síntesis, implementación y `write_bitstream`, y deja los reportes (`util_impl.rpt`, `util_hier_impl.rpt`, `timing_impl.rpt`) junto con `top.bit` y `top.ltx` en `Actividad_2.2/vivado_out/`.
+El script crea el proyecto `vivado_proj/coprocessor_t4.xpr`, añade las fuentes RTL y los Verilog generados por HLS, ejecuta síntesis, implementación y `write_bitstream`, y deja los reportes (`util_impl.rpt`, `util_hier_impl.rpt`, `timing_impl.rpt`) junto con `top.bit` en `Actividad_2.2/vivado_out/`. *(Nota: el módulo `ila_0` se utilizó temporalmente para la caracterización de latencia en hardware y fue retirado del diseño final de entrega).*
 
 ### Paso 3: Programar la Nexys4 DDR y Verificar en Hardware
 1. Conectar la tarjeta Nexys4 DDR por USB y programar `Actividad_2.2/vivado_out/top.bit` junto con `top.ltx` desde **Vivado Hardware Manager**.

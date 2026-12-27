@@ -14,21 +14,6 @@ add_files [glob [file join $rtl_dir "*.v"]]
 add_files [glob [file join $hls_vdir "*.v"]]
 add_files -fileset constrs_1 $xdc_file
 
-# Create ILA IP for hardware latency verification
-create_ip -name ila -vendor xilinx.com -library ip -module_name ila_0
-set_property -dict [list \
-    CONFIG.C_NUM_OF_PROBES {7} \
-    CONFIG.C_DATA_DEPTH {1024} \
-    CONFIG.C_PROBE0_WIDTH {1} \
-    CONFIG.C_PROBE1_WIDTH {1} \
-    CONFIG.C_PROBE2_WIDTH {1} \
-    CONFIG.C_PROBE3_WIDTH {1} \
-    CONFIG.C_PROBE4_WIDTH {3} \
-    CONFIG.C_PROBE5_WIDTH {16} \
-    CONFIG.C_PROBE6_WIDTH {32} \
-] [get_ips ila_0]
-generate_target all [get_ips ila_0]
-
 update_compile_order -fileset sources_1
 set_property top top [current_fileset]
 update_compile_order -fileset sources_1

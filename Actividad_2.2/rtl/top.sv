@@ -327,16 +327,4 @@ module top #(
         .an(an),
         .dp(dp)
     );
-
-    // 8. ILA for Hardware Latency Measurement
-    ila_0 u_ila (
-        .clk(clk),
-        .probe0(core_ap_start),
-        .probe1(core_ap_done),
-        .probe2(core_ap_idle),
-        .probe3(core_result_ap_vld),
-        .probe4(opcode_core),
-        .probe5(core_cycles),
-        .probe6(core_result)
-    );
 endmodule
