@@ -1,25 +1,7 @@
 `timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Company: 
-// Engineer: 
-// 
-// Create Date: 13.08.2026 17:29:16
-// Design Name: 
-// Module Name: pulse_generator
-// Project Name: 
-// Target Devices: 
-// Tool Versions: 
-// Description: 
-// 
-// Dependencies: 
-// 
-// Revision:
-// Revision 0.01 - File Created
-// Additional Comments:
-// 
-//////////////////////////////////////////////////////////////////////////////////
 
-
+// Generador de pulso periodico de 1 ciclo cada COUNTER_MAX ciclos de clk_in
+// (utilizado para la frecuencia de refresco de los displays de 7 segmentos).
 module pulse_generator #(parameter COUNTER_MAX = 100) 
 (   input logic clk_in,
     input logic reset,

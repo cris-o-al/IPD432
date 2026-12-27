@@ -27,7 +27,7 @@ switch upper(target)
         error('Target invalido. Valores permitidos: ''BRAMA'' o ''BRAMB''.');
 end
 
-% Empaquetado Big-Endian (11 bits a 2 bytes)
+% Empaquetado Big-Endian (10 bits a 2 bytes)
 data_u16 = uint16(data(:)');
 payload = zeros(1, 2 * N, 'uint8');
 payload(1:2:end) = uint8(bitshift(data_u16, -8)); % MSB

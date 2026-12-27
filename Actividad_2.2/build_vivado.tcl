@@ -14,6 +14,11 @@ set xdc_file [file join $base_dir "constraints" "constraints.xdc"]
 set out_dir  [file join $base_dir "vivado_out"]
 file mkdir $out_dir
 
+# Verifica que el paso previo de Vitis HLS haya regenerado el RTL de vector_core
+if {![file isdirectory $hls_vdir] || [llength [glob -nocomplain [file join $hls_vdir "*.v"]]] == 0} {
+    error "No se encontraron archivos Verilog HLS en '$hls_vdir'. Ejecute primero: cd hls && vitis-run --mode hls --tcl run_hls_final.tcl"
+}
+
 create_project -force coprocessor_t4 $proj_dir -part xc7a100tcsg324-1
 
 # Add RTL sources
@@ -47,6 +52,9 @@ update_compile_order -fileset sources_1
 # Run Synthesis
 launch_runs synth_1 -jobs 4
 wait_on_run synth_1
+if {[get_property PROGRESS [get_runs synth_1]] != "100%" || [string match "*ERROR*" [get_property STATUS [get_runs synth_1]]]} {
+    error "La sintesis (synth_1) fallo con estado: [get_property STATUS [get_runs synth_1]]"
+}
 open_run synth_1
 report_utilization -file [file join $out_dir "util_synth.rpt"]
 close_design
@@ -54,6 +62,9 @@ close_design
 # Run Implementation + Bitstream
 launch_runs impl_1 -to_step write_bitstream -jobs 4
 wait_on_run impl_1
+if {[get_property PROGRESS [get_runs impl_1]] != "100%" || [string match "*ERROR*" [get_property STATUS [get_runs impl_1]]]} {
+    error "La implementacion/bitstream (impl_1) fallo con estado: [get_property STATUS [get_runs impl_1]]"
+}
 open_run impl_1
 report_utilization -file [file join $out_dir "util_impl.rpt"]
 report_utilization -hierarchical -file [file join $out_dir "util_hier_impl.rpt"]

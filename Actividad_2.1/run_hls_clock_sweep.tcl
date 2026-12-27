@@ -13,12 +13,6 @@ set out [open $active_c w]
 puts -nonewline $out $code
 close $out
 
-set proj_name "hls_act2_1"
-open_project $proj_name
-set_top sum_vector_elements
-# Reuse existing project; replace files cleanly by opening a fresh project for clock sweep
-close_project
-
 open_project -reset "hls_act2_1_clk"
 set_top sum_vector_elements
 add_files $active_c

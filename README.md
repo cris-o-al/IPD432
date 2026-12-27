@@ -1,4 +1,4 @@
-# IPD432 — Tarea 4: High-Level Synthesis y Coprocesador Vectorial (Nexys4 DDR)
+# IPD432: Tarea 4 - High-Level Synthesis y Coprocesador Vectorial (Nexys4 DDR)
 
 **Autor:** Cristóbal Valenzuela Brintrup (`cristobal.valenzuelb@usm.cl`)  
 **Herramientas:** Vitis HLS 2025.2 y Vivado 2025.2  
@@ -55,7 +55,7 @@ El núcleo `vector_core` calcula exclusivamente **Producto Punto** (`opcode = 3`
 
 * **`#pragma HLS PIPELINE II=1` + `#pragma HLS UNROLL factor=64`:** Procesa `64` pares $(A_i, B_i)$ por ciclo de reloj en `16` iteraciones del lazo principal (`1024 / 64 = 16`), reduciendo la latencia de `1031–1039` ciclos (baseline `P=1`) a `25–33` ciclos estimados en HLS (`23–31` ciclos efectivos medidos en FPGA).
 * **`#pragma HLS ARRAY_PARTITION variable=A/B cyclic factor=64 dim=1`:** Divide cada vector en `64` bancos cíclicos de `16` elementos (`1024 / 64 = 16`), eliminando conflictos de puertos de memoria (`HLS 200-448`) y permitiendo en RTL reemplazar los registros SIPO de `20 480` FFs (Tarea 3) por bancos de memoria distribuida (`vector_mem_banks.sv`, `RAM32M`).
-* **Compartición del banco de multiplicadores (`USE_SHARED_MUL = 1`):** Multiplexando los operandos antes de multiplicar (`op1 * op2`), ambas operaciones comparten los mismos `64` bloques `DSP48E1` (`26.67%` del dispositivo) y el árbol sumador, ahorrando `3968` LUTs y `1856` FFs frente a ramas separadas (`sol_p64_noshare`) sin penalizar la latencia.
+* **Compartición del banco de multiplicadores (`USE_SHARED_MUL = 1`):** Multiplexando los operandos de `11` bits con signo antes de multiplicar (`op1 * op2`), ambas operaciones comparten los mismos `64` bloques `DSP48E1` (`26.67%` del dispositivo) y evitan que Vitis HLS sintetice `64` multiplicadores `10u×10u` adicionales en LUTs para `DotProd` (como ocurre en `sol_p64_noshare`), ahorrando `3968` LUTs (`-38.0%`) y `1856` FFs (`-33.6%`) sin penalizar la latencia.
 * **Librería `hls::sqrt` (`hls_math.h`):** Calcula la raíz cuadrada entera redondeada sobre el acumulador de `30` bits (`max = 1024 * 1023^2 = 1 071 645 696 < 2^30`) en `8` ciclos adicionales sin consumir DSPs.
 * **Display Hexadecimal de 8 dígitos:** Muestra los `32` bits completos (`0x00000000` a `0x3FE00400`) en los 8 displays de 7 segmentos de la Nexys4 DDR sin truncar resultados de `DotProd` (que superan 8 dígitos decimales).
 
@@ -71,12 +71,12 @@ El núcleo `vector_core` calcula exclusivamente **Producto Punto** (`opcode = 3`
 * **WHS:** `+0.042 ns` (`THS = 0.000 ns`).
 
 ### Latencia y Throughput del Processing Core (sin overhead UART)
-Las métricas fueron obtenidas mediante: (1) reporte estático de síntesis C en Vitis HLS (`vector_core_csynth.rpt`), (2) co-simulación C/RTL (`20/20 PASS`, `23` min / `31` max), y (3) medición directa en la Nexys4 DDR mediante la variante instrumentada con `ila_0` (`-tclargs ila`), disparando en flanco de subida de `core_ap_start` hasta `core_ap_done` / `result_ap_vld` a `100.00 MHz`:
+Las métricas fueron obtenidas mediante: (1) reporte estático de síntesis C en Vitis HLS (`vector_core_csynth.rpt`), (2) co-simulación C/RTL (`20/20 PASS`, `23` min / `31` max), y (3) medición directa en la Nexys4 DDR mediante la variante instrumentada con `ila_0` (`-tclargs ila`), disparando en flanco de subida de `core_ap_start` hasta `core_ap_done` / `result_ap_vld` a `100.00 MHz`. El *throughput* sostenido del núcleo aislado se calcula usando el intervalo de iniciación efectivo $\text{II}_{\text{HW}} = \text{Lat} + 1$ (`24` y `32` ciclos bajo el protocolo no segmentado `ap_ctrl_hs`, es decir, $f_{\text{clk}} / \text{II}_{\text{HW}}$):
 
-| Operación | HLS Est. [ciclos] | Medido ILA [ciclos] | Latencia HW [ns] | Throughput Núcleo [vec/s] |
-|---|---|---|---|---|
-| `DotProd` (`opcode=3`) | 25 | **23** | **230.0 ns** | $4.35 \times 10^6$ |
-| `EucDist` (`opcode=4`) | 33 | **31** | **310.0 ns** | $3.23 \times 10^6$ |
+| Operación | HLS Est. [ciclos] | Medido ILA [ciclos] | II Efectivo [ciclos] | Latencia HW [ns] | Throughput Núcleo [vec/s] |
+|---|---|---|---|---|---|
+| `DotProd` (`opcode=3`) | 25 | **23** | **24** | **230.0 ns** | $4.17 \times 10^6$ |
+| `EucDist` (`opcode=4`) | 33 | **31** | **32** | **310.0 ns** | $3.13 \times 10^6$ |
 
 ![Capturas reales ILA en Nexys4 DDR](docs/ila_waveforms.png)
 
@@ -92,7 +92,7 @@ Las métricas fueron obtenidas mediante: (1) reporte estático de síntesis C en
 | `DISPLAY_DRIVER` + lógica `top` | 22 | 81 | 0 | 0 |
 | **Sistema Final Completo (`top`)** | **4337 (6.84%)** | **2142 (1.69%)** | **0 (0.00%)** | **64 (26.67%)** |
 
-*\*Nota: Sin directivas `mark_debug`, Vivado realiza optimización combinacional entre fronteras de jerarquía (`cross-hierarchy optimization`) redistribuyendo lógica de interfaz entre `u_vector_core` y `MEM_A`; en conjunto suman `4060 LUTs` y `1935 FFs` (frente a `4179 LUTs` en el build con ILA).*
+*\*Nota: Sin instanciación del IP `ila_0` (`ENABLE_ILA=0`), Vivado realiza optimización combinacional entre fronteras de jerarquía (`cross-hierarchy optimization`) redistribuyendo lógica de interfaz entre `u_vector_core` y `MEM_A/B`; en conjunto suman `4060 LUTs` y `1935 FFs` (frente a `4179 LUTs` en el build instrumentado con `ila_0`).*
 
 > **Referencia de la variante temporal con ILA (`-tclargs ila`):** Al incluir `ila_0` + `dbg_hub` únicamente para capturar las ondas de la figura superior, el sistema total utiliza `6040 LUTs (9.53%)`, `4432 FFs (3.50%)`, `2 BRAM (1.48%)` y `64 DSPs (26.67%)` con `WNS = +0.355 ns` y `WHS = +0.056 ns`.
 
@@ -116,11 +116,11 @@ El script garantiza la configuración final en `hls_config.h` (`PAR_FACTOR=64`, 
 ### Paso 2: Crear Proyecto, Sintetizar, Implementar y Generar Bitstream (Vivado)
 Desde la carpeta `Actividad_2.2/`:
 
-* **Opción A — Diseño final limpio (recomendado, reproduce la tabla de utilización final):**
+* **Opción A (Diseño final limpio, recomendado):** reproduce la tabla de utilización final:
 ```powershell
 vivado -mode batch -source build_vivado.tcl -nojournal -nolog
 ```
-* **Opción B — Variante instrumentada con ILA (opcional, para repetir la medición de latencia en hardware):**
+* **Opción B (Variante instrumentada con ILA, opcional):** permite repetir la medición de latencia en hardware:
 ```powershell
 vivado -mode batch -source build_vivado.tcl -nojournal -nolog -tclargs ila
 ```
@@ -128,10 +128,10 @@ vivado -mode batch -source build_vivado.tcl -nojournal -nolog -tclargs ila
 El script crea el proyecto `vivado_proj/coprocessor_t4.xpr`, añade las fuentes RTL y los Verilog generados por HLS, ejecuta síntesis, implementación y `write_bitstream`, y guarda los reportes (`util_synth.rpt`, `util_impl.rpt`, `util_hier_impl.rpt`, `timing_impl.rpt`) junto con `top.bit` (y `top.ltx` si se utilizó `-tclargs ila`) en `Actividad_2.2/vivado_out/`.
 
 ### Paso 3: Programar la Nexys4 DDR y Verificar en Hardware
-1. Conectar la tarjeta Nexys4 DDR por USB y programar `Actividad_2.2/vivado_out/top.bit` desde **Vivado Hardware Manager** *(si se compiló la Opción B con ILA, cargar además `top.ltx` como archivo de sondas)*.
-2. Abrir `Actividad_2.2/matlab/coprocessorTesting.m` en MATLAB, ajustar `puerto_com` al puerto COM asignado a la tarjeta (ej. `"COM7"`) y ejecutar el script.
-   * **Resultado esperado:** `0` errores en `Memoria A`, `Memoria B`, `Producto Punto` y `Dist. Euclideana` (`100% DE COINCIDENCIA`), con el último resultado desplegado en formato hexadecimal completo en los 8 displays de 7 segmentos.
-3. *(Solo Opción B con `-tclargs ila`)* En **Vivado Hardware Manager**, abrir `hw_ila_1`, configurar el *trigger* en flanco de subida de `core_ap_start == R`, ejecutar `command2dev('dotProd', sp)` o `command2dev('eucDist', sp)` desde MATLAB y leer `core_cycles` / distancia entre `core_ap_start` y `core_ap_done` (`23` ciclos / `230.0 ns` para `DotProd`, `31` ciclos / `310.0 ns` para `EucDist`).
+1. Conectar la tarjeta Nexys4 DDR por USB, encenderla y abrir **Vivado Hardware Manager** → *Open Target* → *Auto Connect* → clic derecho sobre `xc7a100t_0` → *Program Device*. Seleccionar `Actividad_2.2/vivado_out/top.bit` *(si se compiló la Opción B con ILA, asignar además `Actividad_2.2/vivado_out/top.ltx` en el campo Debug probes file)*.
+2. Abrir `Actividad_2.2/matlab/coprocessorTesting.m` en MATLAB, ajustar `puerto_com` al puerto COM asignado a la tarjeta (ej. `"COM7"`, verificable en el Administrador de Dispositivos de Windows) y ejecutar el script.
+   * **Resultado esperado:** `0` errores en `Memoria A`, `Memoria B`, `Producto Punto` y `Dist. Euclideana` (`100% DE COINCIDENCIA`), con el último resultado desplegado en formato hexadecimal completo de 8 dígitos en los displays de 7 segmentos de la Nexys4 DDR.
+3. *(Solo Opción B con `-tclargs ila`)* En **Vivado Hardware Manager**, abrir la pestaña `hw_ila_1`, añadir `core_ap_start` en *Trigger Setup* con operador `==` y valor `R` (flanco de subida), presionar *Run Trigger*, ejecutar `command2dev('dotProd', sp)` o `command2dev('eucDist', sp)` desde MATLAB y leer `core_cycles` (en radix *Unsigned* o *Hex*) junto con la distancia entre `core_ap_start` y `core_ap_done` (`23` ciclos / `0x17` / `230.0 ns` para `DotProd`, `31` ciclos / `0x1F` / `310.0 ns` para `EucDist`).
 
 ### Paso 4 (Opcional): Reproducir Exploración de la Actividad 2.1
 Desde `Actividad_2.1/`:
