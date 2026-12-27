@@ -3,6 +3,17 @@
 
 set base_dir [file dirname [file normalize [info script]]]
 
+# Garantiza que hls_config.h contenga la configuracion final exacta (P=64, II=1, mul compartido)
+set cfg_file [file join $base_dir "hls_config.h"]
+set fp [open $cfg_file w]
+puts $fp "#ifndef HLS_CONFIG_H"
+puts $fp "#define HLS_CONFIG_H"
+puts $fp "#define PAR_FACTOR 64"
+puts $fp "#define USE_PIPELINE 1"
+puts $fp "#define USE_SHARED_MUL 1"
+puts $fp "#endif"
+close $fp
+
 open_project -reset "hls_act2_2"
 set_top vector_core
 add_files [file join $base_dir "vector_core.cpp"]

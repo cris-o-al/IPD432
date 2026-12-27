@@ -102,34 +102,42 @@ module top #(
         .tx_q(tx_q_B)
     );
 
-    // 4. HLS Handshake & Latency Counter
+    // 4. HLS Handshake (con contador de ciclos opcional para caracterizacion ILA)
     logic [31:0] core_result, scalar_result_reg;
     logic        core_result_ap_vld;
     logic        calc_done;
+`ifdef ENABLE_ILA
     logic [15:0] core_cycles;
     logic        counting;
+`endif
 
     always_ff @(posedge clk or posedge reset) begin
         if (reset) begin
             core_ap_start     <= 1'b0;
             scalar_result_reg <= 32'd0;
             calc_done         <= 1'b0;
+`ifdef ENABLE_ILA
             core_cycles       <= 16'd0;
             counting          <= 1'b0;
+`endif
         end else begin
             calc_done <= 1'b0;
 
             if (start_calc) begin
                 core_ap_start <= 1'b1;
+`ifdef ENABLE_ILA
                 core_cycles   <= 16'd0;
                 counting      <= 1'b1;
+`endif
             end else if (core_ap_ready) begin
                 core_ap_start <= 1'b0;
             end
 
+`ifdef ENABLE_ILA
             if (counting && !core_ap_done) begin
                 core_cycles <= core_cycles + 16'd1;
             end
+`endif
 
             if (core_result_ap_vld) begin
                 scalar_result_reg <= core_result;
@@ -137,7 +145,9 @@ module top #(
 
             if (core_ap_done) begin
                 calc_done <= 1'b1;
+`ifdef ENABLE_ILA
                 counting  <= 1'b0;
+`endif
             end
         end
     end
@@ -327,4 +337,18 @@ module top #(
         .an(an),
         .dp(dp)
     );
+
+`ifdef ENABLE_ILA
+    // 8. ILA opcional para medicion de latencia en hardware (vivado ... -tclargs ila)
+    ila_0 u_ila (
+        .clk(clk),
+        .probe0(core_ap_start),
+        .probe1(core_ap_done),
+        .probe2(core_ap_idle),
+        .probe3(core_result_ap_vld),
+        .probe4(opcode_core),
+        .probe5(core_cycles),
+        .probe6(core_result)
+    );
+`endif
 endmodule
