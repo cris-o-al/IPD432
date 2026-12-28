@@ -45,8 +45,6 @@
     └── resource_breakdown.png       # Comparativa de utilización post-implementación
 ```
 
-> **Nota:** Siguiendo las indicaciones de entrega, este repositorio no incluye proyectos de Vivado (`vivado_proj/`), archivos RTL generados por HLS ni bitstreams (`.bit`/`.ltx`). Todo se regenera localmente con los scripts Tcl provistos.
-
 ---
 
 ## 2. Diseño Final y Justificación de Pragmas (Actividad 2.2)
